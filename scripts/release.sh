@@ -31,8 +31,14 @@ echo "→ computing SHA256..."
 HASH="$(sha256sum metricool.js | awk '{print $1}')"
 echo "  $HASH"
 
-echo "→ updating SKILL.md hash..."
-sed -i "s/Expected hash: \`[a-f0-9]*\`/Expected hash: \`$HASH\`/" SKILL.md
+echo "→ resolving GitHub repo..."
+REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${TAG}/metricool.js"
+echo "  $DOWNLOAD_URL"
+
+echo "→ updating SKILL.md hash and download URL..."
+sed -i "s|Expected hash: \`[a-f0-9]*\`|Expected hash: \`$HASH\`|" SKILL.md
+sed -i "s|METRICOOL_DOWNLOAD_URL|${DOWNLOAD_URL}|g" SKILL.md
 
 echo "→ updating package.json version..."
 npm version "$VERSION" --no-git-tag-version --allow-same-version
@@ -53,6 +59,9 @@ echo "→ creating GitHub release..."
 gh release create "$TAG" \
   --title "$TAG" \
   --notes "$NOTES" \
-  metricool.js
+  metricool.js \
+  SKILL.md
 
 echo "✓ released $TAG"
+echo "  binary:  $DOWNLOAD_URL"
+echo "  skill:   https://github.com/${REPO}/releases/download/${TAG}/SKILL.md"

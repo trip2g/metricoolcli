@@ -147,6 +147,13 @@ async function cmdPostUpdate(
   console.log(JSON.stringify(data, null, 2));
 }
 
+async function cmdPostApprove(id: string, blogId: string | undefined, status: string, comment?: string): Promise<void> {
+  const body: Record<string, unknown> = { status };
+  if (comment) body['comment'] = comment;
+  const data = await apiRequest(`/v2/scheduler/posts/${id}/approval`, { method: 'PUT', body: JSON.stringify(body) }, blogId);
+  console.log(JSON.stringify(data, null, 2));
+}
+
 async function cmdPostDelete(id: string, blogId: string | undefined): Promise<void> {
   await apiRequest(`/v2/scheduler/posts/${id}`, { method: 'DELETE' }, blogId);
   console.log(JSON.stringify({ deleted: id }));
@@ -161,6 +168,7 @@ function usage(): void {
   node metricool.js post update ID [--text TEXT] [--date ISO] [--network NETS]
                                    [--media URLS] [--timezone TZ] [--blog-id ID]
   node metricool.js post delete ID [--blog-id ID]
+  node metricool.js post approve ID --status approved|rejected|pending [--comment TEXT] [--blog-id ID]
   node metricool.js post thread "msg1" "msg2" ... --network NETS [--draft] [--date ISO] [--timezone TZ] [--blog-id ID]
 
 Env: METRICOOL_API_KEY, METRICOOL_USER_ID, METRICOOL_BLOG_ID (all required)`);
@@ -192,6 +200,8 @@ async function main(): Promise<void> {
       'start':         { type: 'string' },
       'end':           { type: 'string' },
       'parent-id':     { type: 'string' },
+      'status':        { type: 'string' },
+      'comment':       { type: 'string' },
     },
     strict: false,
     allowPositionals: true,
@@ -235,6 +245,14 @@ async function main(): Promise<void> {
       const id = positionals[0];
       if (!id) die('post ID required');
       await cmdPostDelete(id, blogId);
+      break;
+    }
+    case 'approve': {
+      const id = positionals[0];
+      if (!id) die('post ID required');
+      const status = values['status'] as string | undefined;
+      if (!status) die('--status required (approved, rejected, pending)');
+      await cmdPostApprove(id, blogId, status, values['comment'] as string | undefined);
       break;
     }
     case 'thread': {
