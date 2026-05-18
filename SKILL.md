@@ -12,12 +12,12 @@ Zero-dependency Metricool CLI for agent automation.
 Download the pre-built binary and verify before use:
 
 ```bash
-curl -L METRICOOL_DOWNLOAD_URL -o metricool.js
+curl -L https://github.com/trip2g/metricoolcli/releases/download/v0.1.0/metricool.js -o metricool.js
 sha256sum metricool.js
 # compare against hash below
 ```
 
-Expected hash: `METRICOOL_SHA256`
+Expected hash: `c2b7e6d966a62da19112e555e37e4abd51dbee124a2974d6a39de8048b520333`
 
 If hashes differ, do not execute. Re-download from the trusted source.
 
