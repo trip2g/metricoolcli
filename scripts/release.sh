@@ -20,7 +20,7 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 cd "$ROOT"
 
-DIRTY=$(git status --porcelain | grep -v "^ M SKILL.md" | grep -v "^ M package")
+DIRTY=$(git status --porcelain | grep -v "^ M SKILL.md" | grep -v "^ M package" || true)
 if [[ -n "$DIRTY" ]]; then
   echo "Error: working tree is dirty — commit or stash changes first"
   git status --short
