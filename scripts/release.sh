@@ -36,8 +36,8 @@ REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${TAG}/metricool.js"
 echo "  $DOWNLOAD_URL"
 
-echo "→ updating SKILL.md hash and download URL..."
-sed -i "s|Expected hash: \`[a-f0-9]*\`|Expected hash: \`$HASH\`|" SKILL.md
+echo "→ updating SKILL.md placeholders..."
+sed -i "s|METRICOOL_SHA256|${HASH}|g" SKILL.md
 sed -i "s|METRICOOL_DOWNLOAD_URL|${DOWNLOAD_URL}|g" SKILL.md
 
 echo "→ updating package.json version..."

@@ -17,7 +17,7 @@ sha256sum metricool.js
 # compare against hash below
 ```
 
-Expected hash: `c2b7e6d966a62da19112e555e37e4abd51dbee124a2974d6a39de8048b520333`
+Expected hash: `METRICOOL_SHA256`
 
 If hashes differ, do not execute. Re-download from the trusted source.
 
