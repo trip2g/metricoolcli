@@ -20,7 +20,7 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 cd "$ROOT"
 
-DIRTY=$(git status --porcelain | grep -v "^ M SKILL.md" | grep -v "^ M package" || true)
+DIRTY=$(git status --porcelain | grep -v " SKILL.md" | grep -v " package" || true)
 if [[ -n "$DIRTY" ]]; then
   echo "Error: working tree is dirty — commit or stash changes first"
   git status --short
@@ -49,14 +49,14 @@ sed -i "s|METRICOOL_DOWNLOAD_URL|${DOWNLOAD_URL}|g" SKILL.md
 echo "→ updating package.json version..."
 npm version "$VERSION" --no-git-tag-version --allow-same-version
 
-echo "→ committing..."
+echo "→ committing release..."
 git add metricool.js SKILL.md package.json package-lock.json
-git commit -m "release: $TAG
+git diff --staged --quiet || git commit -m "release: $TAG
 
 $NOTES"
 
 echo "→ tagging $TAG..."
-git tag -a "$TAG" -m "$NOTES"
+git tag -a "$TAG" -m "$NOTES" 2>/dev/null || { echo "Tag $TAG already exists — delete it first: git tag -d $TAG"; exit 1; }
 
 echo "→ pushing..."
 git push && git push --tags
@@ -67,6 +67,13 @@ gh release create "$TAG" \
   --notes "$NOTES" \
   metricool.js \
   SKILL.md
+
+echo "→ restoring SKILL.md placeholders..."
+sed -i "s|${HASH}|METRICOOL_SHA256|g" SKILL.md
+sed -i "s|${DOWNLOAD_URL}|METRICOOL_DOWNLOAD_URL|g" SKILL.md
+git add SKILL.md
+git commit -m "chore: restore SKILL.md placeholders after $TAG"
+git push
 
 echo "✓ released $TAG"
 echo "  binary:  $DOWNLOAD_URL"
