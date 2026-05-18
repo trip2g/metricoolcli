@@ -1,0 +1,21 @@
+{
+  "name": "trip2g-metricool",
+  "version": "1.0.0",
+  "description": "Zero-dependency Metricool CLI for agent automation",
+  "type": "module",
+  "bin": {
+    "metricool": "./metricool.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test metricool.test.js",
+    "lint": "eslint metricool.ts metricool.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.59.3",
+    "@typescript-eslint/parser": "^8.59.3",
+    "eslint": "^10.4.0",
+    "typescript": "^5.4.0"
+  }
+}
