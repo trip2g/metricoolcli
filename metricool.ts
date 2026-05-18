@@ -84,7 +84,7 @@ async function cmdPostCreate(
   blogId: string | undefined,
   text: string,
   network: string,
-  opts: { date?: string; timezone?: string; draft?: boolean; media?: string; firstComment?: string; threadsType?: string }
+  opts: { date?: string; timezone?: string; draft?: boolean; media?: string; firstComment?: string; threadsType?: string; parentId?: string }
 ): Promise<void> {
   const networks = network.split(',').map(n => n.trim());
   const media = opts.media ? opts.media.split(',').map(m => m.trim()) : [];
@@ -100,7 +100,35 @@ async function cmdPostCreate(
     media,
   };
   if (opts.firstComment) body['firstCommentText'] = opts.firstComment;
+  if (opts.parentId) body['parentId'] = Number(opts.parentId);
   if (networks.includes('threads') && opts.threadsType) body['threadsData'] = { type: opts.threadsType };
+  const data = await apiRequest('/v2/scheduler/posts', { method: 'POST', body: JSON.stringify(body) }, blogId);
+  console.log(JSON.stringify(data, null, 2));
+}
+
+async function cmdPostThread(
+  blogId: string | undefined,
+  texts: string[],
+  network: string,
+  opts: { date?: string; timezone?: string; draft?: boolean }
+): Promise<void> {
+  if (texts.length === 0) die('at least one message required');
+  const providers = network.split(',').map(n => ({ network: n.trim() }));
+  const postBase = (text: string) => ({
+    text,
+    providers,
+    publicationDate: {
+      dateTime: opts.date ?? new Date().toISOString().replace(/\.\d+Z$/, ''),
+      timezone: opts.timezone ?? 'America/New_York',
+    },
+    draft: opts.draft ?? false,
+    autoPublish: !(opts.draft ?? false),
+    media: [] as string[],
+  });
+  const body = {
+    ...postBase(texts[0]),
+    descendants: texts.slice(1).map(postBase),
+  };
   const data = await apiRequest('/v2/scheduler/posts', { method: 'POST', body: JSON.stringify(body) }, blogId);
   console.log(JSON.stringify(data, null, 2));
 }
@@ -133,6 +161,7 @@ function usage(): void {
   node metricool.js post update ID [--text TEXT] [--date ISO] [--network NETS]
                                    [--media URLS] [--timezone TZ] [--blog-id ID]
   node metricool.js post delete ID [--blog-id ID]
+  node metricool.js post thread "msg1" "msg2" ... --network NETS [--draft] [--date ISO] [--timezone TZ] [--blog-id ID]
 
 Env: METRICOOL_API_KEY, METRICOOL_USER_ID, METRICOOL_BLOG_ID (all required)`);
 }
@@ -162,6 +191,7 @@ async function main(): Promise<void> {
       'blog-id':       { type: 'string' },
       'start':         { type: 'string' },
       'end':           { type: 'string' },
+      'parent-id':     { type: 'string' },
     },
     strict: false,
     allowPositionals: true,
@@ -185,6 +215,7 @@ async function main(): Promise<void> {
         media:        values['media'] as string | undefined,
         firstComment: values['first-comment'] as string | undefined,
         threadsType:  values['threads-type'] as string | undefined,
+        parentId:     values['parent-id'] as string | undefined,
       });
       break;
     }
@@ -204,6 +235,17 @@ async function main(): Promise<void> {
       const id = positionals[0];
       if (!id) die('post ID required');
       await cmdPostDelete(id, blogId);
+      break;
+    }
+    case 'thread': {
+      const network = values['network'] as string | undefined;
+      if (!network) die('--network required');
+      if (positionals.length === 0) die('at least one message text required as positional argument');
+      await cmdPostThread(blogId, positionals, network, {
+        date:     values['date'] as string | undefined,
+        timezone: values['timezone'] as string | undefined,
+        draft:    values['draft'] as boolean | undefined,
+      });
       break;
     }
     default:

@@ -97,8 +97,32 @@ async function cmdPostCreate(blogId, text, network, opts) {
     };
     if (opts.firstComment)
         body['firstCommentText'] = opts.firstComment;
+    if (opts.parentId)
+        body['parentId'] = Number(opts.parentId);
     if (networks.includes('threads') && opts.threadsType)
         body['threadsData'] = { type: opts.threadsType };
+    const data = await apiRequest('/v2/scheduler/posts', { method: 'POST', body: JSON.stringify(body) }, blogId);
+    console.log(JSON.stringify(data, null, 2));
+}
+async function cmdPostThread(blogId, texts, network, opts) {
+    if (texts.length === 0)
+        die('at least one message required');
+    const providers = network.split(',').map(n => ({ network: n.trim() }));
+    const postBase = (text) => ({
+        text,
+        providers,
+        publicationDate: {
+            dateTime: opts.date ?? new Date().toISOString().replace(/\.\d+Z$/, ''),
+            timezone: opts.timezone ?? 'America/New_York',
+        },
+        draft: opts.draft ?? false,
+        autoPublish: !(opts.draft ?? false),
+        media: [],
+    });
+    const body = {
+        ...postBase(texts[0]),
+        descendants: texts.slice(1).map(postBase),
+    };
     const data = await apiRequest('/v2/scheduler/posts', { method: 'POST', body: JSON.stringify(body) }, blogId);
     console.log(JSON.stringify(data, null, 2));
 }
@@ -128,6 +152,7 @@ function usage() {
   node metricool.js post update ID [--text TEXT] [--date ISO] [--network NETS]
                                    [--media URLS] [--timezone TZ] [--blog-id ID]
   node metricool.js post delete ID [--blog-id ID]
+  node metricool.js post thread "msg1" "msg2" ... --network NETS [--draft] [--date ISO] [--timezone TZ] [--blog-id ID]
 
 Env: METRICOOL_API_KEY, METRICOOL_USER_ID, METRICOOL_BLOG_ID (all required)`);
 }
@@ -160,6 +185,7 @@ async function main() {
             'blog-id': { type: 'string' },
             'start': { type: 'string' },
             'end': { type: 'string' },
+            'parent-id': { type: 'string' },
         },
         strict: false,
         allowPositionals: true,
@@ -183,6 +209,7 @@ async function main() {
                 media: values['media'],
                 firstComment: values['first-comment'],
                 threadsType: values['threads-type'],
+                parentId: values['parent-id'],
             });
             break;
         }
@@ -204,6 +231,19 @@ async function main() {
             if (!id)
                 die('post ID required');
             await cmdPostDelete(id, blogId);
+            break;
+        }
+        case 'thread': {
+            const network = values['network'];
+            if (!network)
+                die('--network required');
+            if (positionals.length === 0)
+                die('at least one message text required as positional argument');
+            await cmdPostThread(blogId, positionals, network, {
+                date: values['date'],
+                timezone: values['timezone'],
+                draft: values['draft'],
+            });
             break;
         }
         default:

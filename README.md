@@ -2,11 +2,8 @@
 
 Zero-dependency Metricool CLI for agent automation.
 
-> Fork of [metricool-cli](https://github.com/purplehorizons/metricool-cli).
-> The original uses 3 runtime npm packages (commander, dotenv, node-fetch).
-> This fork ships a **single compiled JS file with zero runtime dependencies** —
-> readable in full in one scroll, safe to run in automated agent pipelines
-> without trusting an npm dependency tree.
+> Built for agent automation. Single compiled JS file, zero runtime dependencies —
+> readable in full in one scroll, safe to deploy in automated pipelines.
 
 ## Requirements
 

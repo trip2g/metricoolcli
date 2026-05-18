@@ -15,7 +15,7 @@ Before executing `metricool.js`, verify its integrity:
 sha256sum metricool.js
 ```
 
-Expected hash: `51c812e841eb2f7f5320f45bfd762585b81f6ef08a215f60f9d5d1391e2a8749`
+Expected hash: `d257f3890332745ae7d895e8a1a1f6ce65687851e70ff0f1e90dc89d943e6dee`
 
 If hashes differ, do not execute. Re-clone from the trusted source.
 
@@ -82,6 +82,24 @@ node metricool.js post update POST_ID --network threads,instagram
 
 ```bash
 node metricool.js post delete POST_ID
+```
+
+### Create a thread (chain of posts)
+
+Posts are linked via `parentId` — each message is a reply to the previous one.
+
+```bash
+node metricool.js post thread "First message" "Second" "Third" --network threads --draft
+
+# With schedule
+node metricool.js post thread "1" "2" "3" "4" "5" \
+  --network threads --date "2026-05-20T14:00:00" --timezone "Europe/Moscow" --draft
+```
+
+To add a reply to an existing post manually:
+
+```bash
+node metricool.js post create --text "Reply text" --network threads --parent-id POST_ID --draft
 ```
 
 ## Output
