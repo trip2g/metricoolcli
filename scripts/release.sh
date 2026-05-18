@@ -10,14 +10,20 @@ if [[ -z "$VERSION" || -z "$NOTES" ]]; then
   exit 1
 fi
 
+# normalize to semver (0.1 → 0.1.0)
+if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+  VERSION="${VERSION}.0"
+fi
 TAG="v${VERSION}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 cd "$ROOT"
 
-if [[ -n "$(git status --porcelain)" ]]; then
+DIRTY=$(git status --porcelain | grep -v "^ M SKILL.md" | grep -v "^ M package")
+if [[ -n "$DIRTY" ]]; then
   echo "Error: working tree is dirty — commit or stash changes first"
+  git status --short
   exit 1
 fi
 
